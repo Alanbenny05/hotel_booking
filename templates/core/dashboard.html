@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Admin Dashboard - Hotel Booking{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <h1 class="mb-4">Admin Dashboard</h1>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <h6 class="card-title">Total Bookings</h6>
+                    <h2 class="card-text">{{ total_bookings }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <h6 class="card-title">Total Revenue</h6>
+                    <h2 class="card-text">${{ total_revenue|floatformat:2 }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-warning">
+                <div class="card-body">
+                    <h6 class="card-title">Pending Bookings</h6>
+                    <h2 class="card-text">{{ pending_bookings }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-info">
+                <div class="card-body">
+                    <h6 class="card-title">Available Rooms</h6>
+                    <h2 class="card-text">{{ available_rooms }}/{{ total_rooms }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Breakdown -->
+    <div class="row mb-4">
+        <div class="col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="card-title mb-0">Booking Status Breakdown</h6>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        {% for status in status_breakdown %}
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                {% if status.status == 'PENDING' %}
+                                    <span class="badge bg-warning text-dark">{{ status.status }}</span>
+                                {% elif status.status == 'CONFIRMED' %}
+                                    <span class="badge bg-success">{{ status.status }}</span>
+                                {% elif status.status == 'CANCELLED' %}
+                                    <span class="badge bg-danger">{{ status.status }}</span>
+                                {% elif status.status == 'COMPLETED' %}
+                                    <span class="badge bg-info">{{ status.status }}</span>
+                                {% endif %}
+                                <span class="badge bg-secondary">{{ status.count }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Bookings -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="card-title mb-0">Recent Bookings</h6>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Booking ID</th>
+                                <th>Guest</th>
+                                <th>Room</th>
+                                <th>Check-in</th>
+                                <th>Check-out</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for booking in recent_bookings %}
+                                <tr>
+                                    <td><code class="text-muted">{{ booking.booking_id }}</code></td>
+                                    <td>{{ booking.user.get_full_name|default:booking.user.username }}</td>
+                                    <td>{{ booking.room.room_number }}</td>
+                                    <td>{{ booking.check_in|date:"M d" }}</td>
+                                    <td>{{ booking.check_out|date:"M d" }}</td>
+                                    <td class="fw-bold">${{ booking.total_price }}</td>
+                                    <td>
+                                        {% if booking.status == 'PENDING' %}
+                                            <span class="badge bg-warning text-dark">{{ booking.get_status_display }}</span>
+                                        {% elif booking.status == 'CONFIRMED' %}
+                                            <span class="badge bg-success">{{ booking.get_status_display }}</span>
+                                        {% elif booking.status == 'CANCELLED' %}
+                                            <span class="badge bg-danger">{{ booking.get_status_display }}</span>
+                                        {% elif booking.status == 'COMPLETED' %}
+                                            <span class="badge bg-info">{{ booking.get_status_display }}</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted py-4">No bookings yet</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="card-title mb-0">Quick Actions</h6>
+                </div>
+                <div class="card-body">
+                    <a href="/admin/" class="btn btn-primary me-2">
+                        <i class="fas fa-cog me-2"></i>Go to Admin Panel
+                    </a>
+                    <a href="{% url 'core:room_list' %}" class="btn btn-secondary me-2">
+                        <i class="fas fa-door-open me-2"></i>View All Rooms
+                    </a>
+                    <a href="{% url 'core:home' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-home me-2"></i>Back to Home
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Booking Successful - Hotel Booking{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-6 mx-auto">
+            <!-- Success Message -->
+            <div class="text-center mb-5">
+                <i class="fas fa-check-circle text-success" style="font-size: 5rem;"></i>
+                <h1 class="mt-4 mb-2">Booking Confirmed!</h1>
+                <p class="lead text-muted">Your reservation has been successfully confirmed</p>
+            </div>
+
+            <!-- Booking Information Card -->
+            <div class="card shadow-lg">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Your Booking Confirmation</h5>
+                </div>
+                <div class="card-body">
+                    <!-- Booking ID -->
+                    <div class="alert alert-info mb-4">
+                        <strong>Booking ID:</strong>
+                        <div class="h5 mt-2 font-monospace">{{ booking.booking_id }}</div>
+                        <small class="text-muted">Please save this number for reference</small>
+                    </div>
+
+                    <!-- Booking Details -->
+                    <div class="mb-4">
+                        <h6 class="text-uppercase text-muted mb-3">Room Details</h6>
+                        <div class="row mb-2">
+                            <div class="col-6"><strong>Room Number:</strong></div>
+                            <div class="col-6">{{ booking.room.room_number }}</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-6"><strong>Category:</strong></div>
+                            <div class="col-6">{{ booking.room.category.name }}</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-6"><strong>Floor:</strong></div>
+                            <div class="col-6">{{ booking.room.floor }}</div>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <!-- Stay Dates -->
+                    <div class="mb-4">
+                        <h6 class="text-uppercase text-muted mb-3">Stay Information</h6>
+                        <div class="row mb-2">
+                            <div class="col-6"><strong>Check-in:</strong></div>
+                            <div class="col-6">{{ booking.check_in|date:"M d, Y" }} (after 3:00 PM)</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-6"><strong>Check-out:</strong></div>
+                            <div class="col-6">{{ booking.check_out|date:"M d, Y" }} (before 11:00 AM)</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-6"><strong>Number of Nights:</strong></div>
+                            <div class="col-6">{{ booking.get_duration_days }}</div>
+                        </div>
+                        <div class="row">
+                            <div class="col-6"><strong>Number of Guests:</strong></div>
+                            <div class="col-6">{{ booking.guests }}</div>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <!-- Pricing -->
+                    <div class="mb-4">
+                        <h6 class="text-uppercase text-muted mb-3">Pricing</h6>
+                        <div class="row mb-2">
+                            <div class="col-6"><strong>Price per Night:</strong></div>
+                            <div class="col-6">${{ booking.room.price_per_night }}</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-6"><strong>Number of Nights:</strong></div>
+                            <div class="col-6">{{ booking.get_duration_days }}</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-6"><strong>Subtotal:</strong></div>
+                            <div class="col-6">${{ booking.total_price }}</div>
+                        </div>
+                        <div class="row">
+                            <div class="col-6"><strong>Taxes & Fees:</strong></div>
+                            <div class="col-6">$0.00</div>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <!-- Total -->
+                    <div class="row mb-4">
+                        <div class="col-6">
+                            <h5><strong>Total Amount:</strong></h5>
+                        </div>
+                        <div class="col-6 text-end">
+                            <h5 class="text-success"><strong>${{ booking.total_price }}</strong></h5>
+                        </div>
+                    </div>
+
+                    <!-- Booking Status -->
+                    <div class="alert alert-warning">
+                        <strong>Status:</strong> {{ booking.get_status_display }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Next Steps -->
+            <div class="card mt-4 shadow-sm">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">What's Next?</h5>
+                </div>
+                <div class="card-body">
+                    <ol>
+                        <li class="mb-3">
+                            <strong>Confirmation Email:</strong>
+                            <p class="text-muted mb-0">A confirmation email has been sent to {{ user.email }}</p>
+                        </li>
+                        <li class="mb-3">
+                            <strong>Check-in Day:</strong>
+                            <p class="text-muted mb-0">Arrive after 3:00 PM on {{ booking.check_in|date:"M d, Y" }}</p>
+                        </li>
+                        <li class="mb-3">
+                            <strong>Check-in Process:</strong>
+                            <p class="text-muted mb-0">Please proceed to the reception desk with your booking ID</p>
+                        </li>
+                        <li>
+                            <strong>Cancellation:</strong>
+                            <p class="text-muted mb-0">You can cancel up to 48 hours before check-in for a full refund</p>
+                        </li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-grid gap-2 mt-4">
+                <a href="{% url 'core:my_bookings' %}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-calendar-check me-2"></i>View My Bookings
+                </a>
+                <a href="{% url 'core:room_list' %}" class="btn btn-secondary btn-lg">
+                    <i class="fas fa-home me-2"></i>Browse More Rooms
+                </a>
+                <a href="{% url 'core:home' %}" class="btn btn-outline-secondary btn-lg">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Home
+                </a>
+            </div>
+
+            <!-- Contact Info -->
+            <div class="alert alert-info mt-4">
+                <strong><i class="fas fa-question-circle me-2"></i>Need Help?</strong>
+                <p class="mb-0 mt-2">Contact us at <strong>+1 (555) 123-4567</strong> or <strong>info@hotelbooking.com</strong></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

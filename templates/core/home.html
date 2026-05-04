@@ -1,0 +1,218 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Home - Hotel Booking{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section" style="background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=1200') center/cover; min-height: 500px; display: flex; align-items: center; color: white;">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 text-center">
+                <h1 class="display-4 fw-bold mb-4">Welcome to Hotel Booking</h1>
+                <p class="lead mb-5">Find and book your perfect room for an unforgettable stay</p>
+                
+                <!-- Search Bar -->
+                <form method="get" action="{% url 'core:room_list' %}" class="bg-white p-4 rounded">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label for="check_in" class="form-label text-dark">Check-in</label>
+                            <input type="date" id="check_in" name="check_in" class="form-control" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="check_out" class="form-label text-dark">Check-out</label>
+                            <input type="date" id="check_out" name="check_out" class="form-control" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="capacity" class="form-label text-dark">Guests</label>
+                            <input type="number" id="capacity" name="capacity" class="form-control" min="1" value="1" required>
+                        </div>
+                        <div class="col-md-3 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary w-100">Search Rooms</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="stats-section py-5 bg-light">
+    <div class="container">
+        <div class="row text-center">
+            <div class="col-md-4 mb-4 mb-md-0">
+                <h3 class="h1 text-primary fw-bold">{{ total_rooms }}+</h3>
+                <p class="text-muted">Luxury Rooms</p>
+            </div>
+            <div class="col-md-4 mb-4 mb-md-0">
+                <h3 class="h1 text-success fw-bold">{{ total_bookings }}+</h3>
+                <p class="text-muted">Happy Guests</p>
+            </div>
+            <div class="col-md-4">
+                <h3 class="h1 text-warning fw-bold">15+</h3>
+                <p class="text-muted">Years of Service</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Rooms Section -->
+<section class="featured-section py-5">
+    <div class="container">
+        <h2 class="text-center mb-5">Featured Rooms</h2>
+        <div class="row g-4">
+            {% for room in featured_rooms %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card room-card h-100 shadow-sm">
+                        {% if room.image %}
+                            <img src="{{ room.image.url }}" class="card-img-top" alt="{{ room.room_number }}" style="height: 250px; object-fit: cover;">
+                        {% else %}
+                            <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 250px;">
+                                <i class="fas fa-image text-muted" style="font-size: 3rem;"></i>
+                            </div>
+                        {% endif %}
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">Room {{ room.room_number }}</h5>
+                            <p class="text-muted mb-2">{{ room.category.name }}</p>
+                            <p class="card-text small flex-grow-1">{{ room.description|truncatewords:15 }}</p>
+                            
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span class="h5 mb-0 text-primary">${{ room.price_per_night }}/night</span>
+                                <div>
+                                    {% if room.get_average_rating %}
+                                        <small class="text-warning">
+                                            <i class="fas fa-star"></i> {{ room.get_average_rating|floatformat:1 }}
+                                        </small>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3 small">
+                                <i class="fas fa-users text-secondary me-1"></i>
+                                <span>Up to {{ room.capacity }} guests</span>
+                            </div>
+                            
+                            <a href="{% url 'core:room_detail' room.id %}" class="btn btn-primary btn-sm">View Details</a>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-12">
+                    <div class="alert alert-info">No featured rooms available at the moment.</div>
+                </div>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-5">
+            <a href="{% url 'core:room_list' %}" class="btn btn-lg btn-outline-primary">View All Rooms</a>
+        </div>
+    </div>
+</section>
+
+<!-- Why Choose Us Section -->
+<section class="why-choose-us py-5 bg-light">
+    <div class="container">
+        <h2 class="text-center mb-5">Why Choose Hotel Booking?</h2>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3 text-center">
+                <div class="mb-3">
+                    <i class="fas fa-shield-alt text-primary" style="font-size: 2.5rem;"></i>
+                </div>
+                <h5>Secure Booking</h5>
+                <p class="text-muted">Your reservations are protected with advanced security measures.</p>
+            </div>
+            <div class="col-md-6 col-lg-3 text-center">
+                <div class="mb-3">
+                    <i class="fas fa-headset text-success" style="font-size: 2.5rem;"></i>
+                </div>
+                <h5>24/7 Support</h5>
+                <p class="text-muted">Our dedicated team is always ready to assist you anytime.</p>
+            </div>
+            <div class="col-md-6 col-lg-3 text-center">
+                <div class="mb-3">
+                    <i class="fas fa-star text-warning" style="font-size: 2.5rem;"></i>
+                </div>
+                <h5>Best Prices</h5>
+                <p class="text-muted">Get the best rates and exclusive deals for your stay.</p>
+            </div>
+            <div class="col-md-6 col-lg-3 text-center">
+                <div class="mb-3">
+                    <i class="fas fa-check-circle text-info" style="font-size: 2.5rem;"></i>
+                </div>
+                <h5>Easy Cancellation</h5>
+                <p class="text-muted">Cancel your booking hassle-free up to 48 hours before check-in.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonials Section -->
+<section class="testimonials-section py-5">
+    <div class="container">
+        <h2 class="text-center mb-5">Guest Testimonials</h2>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-4">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                        </div>
+                        <p class="card-text">"Amazing experience! The rooms are luxurious and the service was excellent. Will definitely come back!"</p>
+                        <h6 class="mt-3 mb-0">John Smith</h6>
+                        <small class="text-muted">Verified Guest</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                        </div>
+                        <p class="card-text">"Beautiful location, clean rooms, and very friendly staff. Great value for money. Highly recommended!"</p>
+                        <h6 class="mt-3 mb-0">Sarah Johnson</h6>
+                        <small class="text-muted">Verified Guest</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                        </div>
+                        <p class="card-text">"Perfect for business trips! Modern amenities and convenient location. The booking process was seamless."</p>
+                        <h6 class="mt-3 mb-0">Michael Chen</h6>
+                        <small class="text-muted">Verified Guest</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    // Set minimum date for check-in to today
+    document.getElementById('check_in').min = new Date().toISOString().split('T')[0];
+    
+    // Set minimum date for check-out to tomorrow when check-in changes
+    document.getElementById('check_in').addEventListener('change', function() {
+        const checkInDate = new Date(this.value);
+        const checkOutDate = new Date(checkInDate);
+        checkOutDate.setDate(checkOutDate.getDate() + 1);
+        document.getElementById('check_out').min = checkOutDate.toISOString().split('T')[0];
+    });
+</script>
+{% endblock %}

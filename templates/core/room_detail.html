@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+{% load static crispy_forms_tags custom_filters %}
+
+{% block title %}{{ room.room_number }} - Hotel Booking{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <!-- Room Image -->
+        <div class="col-lg-6 mb-4">
+            {% if room.image %}
+                <img src="{{ room.image.url }}" class="img-fluid rounded shadow" alt="{{ room.room_number }}">
+            {% else %}
+                <div class="bg-light rounded shadow d-flex align-items-center justify-content-center" style="height: 400px;">
+                    <i class="fas fa-image text-muted" style="font-size: 5rem;"></i>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Room Details -->
+        <div class="col-lg-6">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Home</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'core:room_list' %}">Rooms</a></li>
+                    <li class="breadcrumb-item active">{{ room.room_number }}</li>
+                </ol>
+            </nav>
+
+            <h1 class="h2 mb-2">Room {{ room.room_number }}</h1>
+            <p class="text-muted mb-3">{{ room.category.name }} - Floor {{ room.floor }}</p>
+
+            <!-- Rating -->
+            {% if average_rating %}
+                <div class="mb-3">
+                    <span class="text-warning me-2">{{ average_rating|star_rating }}</span>
+                    <span class="text-muted">({{ reviews.count }} reviews)</span>
+                </div>
+            {% endif %}
+
+            <!-- Price -->
+            <div class="mb-4">
+                <h3 class="h1 mb-0 text-primary">${{ room.price_per_night }}<small class="h5 text-muted">/night</small></h3>
+            </div>
+
+            <!-- Description -->
+            <div class="mb-4">
+                <h5>Description</h5>
+                <p>{{ room.description }}</p>
+            </div>
+
+            <!-- Amenities -->
+            <div class="mb-4">
+                <h5 class="mb-3">Amenities</h5>
+                <ul class="list-group list-group-flush">
+                    {% for amenity in room.get_amenities_list %}
+                        <li class="list-group-item">
+                            <i class="fas fa-check text-success me-2"></i>{{ amenity }}
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <!-- Room Info -->
+            <div class="mb-4 p-3 bg-light rounded">
+                <div class="row">
+                    <div class="col-md-6 mb-3 mb-md-0">
+                        <small class="text-muted d-block">Capacity</small>
+                        <strong><i class="fas fa-users me-1"></i>Up to {{ room.capacity }} guests</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Booking Button -->
+            {% if user.is_authenticated %}
+                <a href="#booking" class="btn btn-primary btn-lg w-100 mb-3">Book Now</a>
+            {% else %}
+                <div class="alert alert-info mb-3">
+                    <a href="{% url 'accounts:login' %}">Please login</a> to book this room.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Booking Form Section -->
+    {% if user.is_authenticated %}
+        <div class="row mt-5 pt-5 border-top">
+            <div class="col-lg-8 mx-auto">
+                <h2 class="mb-4" id="booking">Book This Room</h2>
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <form method="post" action="{% url 'core:booking_create' room.id %}">
+                            {% csrf_token %}
+                            {{ booking_form|crispy }}
+                            <button type="submit" class="btn btn-primary btn-lg w-100">Continue to Booking</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Reviews Section -->
+    <div class="row mt-5 pt-5 border-top">
+        <div class="col-lg-8 mx-auto">
+            <h2 class="mb-4">Guest Reviews</h2>
+            {% if reviews %}
+                {% for review in reviews %}
+                    <div class="card mb-3 shadow-sm">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div>
+                                    <h6 class="mb-1">{{ review.user.get_full_name|default:review.user.username }}</h6>
+                                    <small class="text-muted">
+                                        <i class="fas fa-calendar me-1"></i>
+                                        {{ review.created_at|date:"M d, Y" }}
+                                    </small>
+                                </div>
+                                <span class="text-warning">{{ review.rating|star_rating }}</span>
+                            </div>
+                            <p class="mb-0">{{ review.comment }}</p>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="alert alert-info">
+                    No reviews yet. Be the first to review this room!
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

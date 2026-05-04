@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% load static crispy_forms_tags %}
+
+{% block title %}Register - Hotel Booking{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-6 mx-auto">
+            <!-- Register Card -->
+            <div class="card shadow-lg">
+                <div class="card-body p-5">
+                    <h1 class="h3 mb-4 text-center">Create Account</h1>
+                    <p class="text-center text-muted mb-4">Join us and start booking luxury rooms</p>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        {{ form|crispy }}
+
+                        <button type="submit" class="btn btn-success btn-lg w-100 mb-3">
+                            <i class="fas fa-user-plus me-2"></i>Create Account
+                        </button>
+                    </form>
+
+                    <hr class="my-4">
+
+                    <!-- Login Link -->
+                    <p class="text-center mb-0">
+                        Already have an account?
+                        <a href="{% url 'accounts:login' %}" class="fw-bold text-decoration-none">
+                            Login here
+                        </a>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Requirements -->
+            <div class="alert alert-warning mt-4">
+                <h6 class="alert-heading"><i class="fas fa-lock me-2"></i>Password Requirements</h6>
+                <ul class="mb-0 ms-3">
+                    <li>At least 8 characters long</li>
+                    <li>Must not be too common</li>
+                    <li>Cannot be entirely numeric</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

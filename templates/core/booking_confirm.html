@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Confirm Booking - Hotel Booking{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <h1 class="mb-4">Confirm Your Booking</h1>
+
+            <!-- Booking Details -->
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Booking Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p class="mb-2"><strong>Booking ID:</strong> (Will be generated after confirmation)</p>
+                            <p class="mb-2"><strong>Room Number:</strong> {{ booking.room.room_number }}</p>
+                            <p class="mb-2"><strong>Category:</strong> {{ booking.room.category.name }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-2"><strong>Check-in:</strong> {{ booking.check_in|date:"D, M d, Y" }}</p>
+                            <p class="mb-2"><strong>Check-out:</strong> {{ booking.check_out|date:"D, M d, Y" }}</p>
+                            <p class="mb-2"><strong>Duration:</strong> {{ booking.get_duration_days }} night{{ booking.get_duration_days|pluralize }}</p>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p class="mb-2"><strong>Number of Guests:</strong> {{ booking.guests }}</p>
+                            <p class="mb-0"><strong>Price per Night:</strong> ${{ booking.room.price_per_night }}</p>
+                        </div>
+                        <div class="col-md-6 text-end">
+                            <h5>
+                                <strong>Total Price:</strong>
+                                <span class="text-primary">${{ booking.total_price }}</span>
+                            </h5>
+                        </div>
+                    </div>
+
+                    {% if booking.special_requests %}
+                        <hr>
+                        <div>
+                            <strong>Special Requests:</strong>
+                            <p class="mt-2">{{ booking.special_requests }}</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Guest Information -->
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Guest Information</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-2"><strong>Name:</strong> {{ user.get_full_name|default:user.username }}</p>
+                    <p class="mb-2"><strong>Email:</strong> {{ user.email }}</p>
+                    {% if user.phone_number %}
+                        <p class="mb-0"><strong>Phone:</strong> {{ user.phone_number }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Terms and Conditions -->
+            <div class="card mb-4 shadow-sm">
+                <div class="card-body">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="termsCheck" required>
+                        <label class="form-check-label" for="termsCheck">
+                            I agree to the <a href="#" class="text-decoration-none">terms and conditions</a> and <a href="#" class="text-decoration-none">cancellation policy</a>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <form method="post">
+                {% csrf_token %}
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-success btn-lg" id="confirmBtn" disabled>
+                        <i class="fas fa-check-circle me-2"></i>Confirm Booking
+                    </button>
+                    <a href="{% url 'core:room_detail' booking.room.id %}" class="btn btn-secondary btn-lg">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Room Details
+                    </a>
+                </div>
+            </form>
+
+            <!-- Important Notice -->
+            <div class="alert alert-warning mt-4">
+                <h6 class="alert-heading"><i class="fas fa-exclamation-triangle me-2"></i>Important Notice</h6>
+                <ul class="mb-0">
+                    <li>Please ensure all booking details are correct before confirming.</li>
+                    <li>You can cancel the booking up to 48 hours before check-in.</li>
+                    <li>A confirmation email will be sent to {{ user.email }}</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Enable confirm button only when terms are checked
+    const termsCheck = document.getElementById('termsCheck');
+    const confirmBtn = document.getElementById('confirmBtn');
+    
+    termsCheck.addEventListener('change', function() {
+        confirmBtn.disabled = !this.checked;
+    });
+</script>
+{% endblock %}

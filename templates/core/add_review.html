@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% load static crispy_forms_tags custom_filters %}
+
+{% block title %}Add Review - Hotel Booking{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <h1 class="mb-4">Add Review for Your Stay</h1>
+
+            <!-- Booking Summary -->
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Booking Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p class="mb-2"><strong>Booking ID:</strong> {{ booking.booking_id }}</p>
+                            <p class="mb-2"><strong>Room:</strong> {{ booking.room.room_number }}</p>
+                            <p class="mb-2"><strong>Category:</strong> {{ booking.room.category.name }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-2"><strong>Check-in:</strong> {{ booking.check_in|date:"M d, Y" }}</p>
+                            <p class="mb-2"><strong>Check-out:</strong> {{ booking.check_out|date:"M d, Y" }}</p>
+                            <p class="mb-0"><strong>Total Amount:</strong> <span class="text-primary h5">${{ booking.total_price }}</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Review Form -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Share Your Experience</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <!-- Rating -->
+                        <div class="mb-4">
+                            <label class="form-label"><strong>Rate Your Experience</strong></label>
+                            <div id="rating-buttons">
+                                {% for i in "12345" %}
+                                    <label class="me-3 mb-3" style="cursor: pointer;">
+                                        <input type="radio" name="rating" value="{{ i }}" required class="form-check-input">
+                                        <span class="ms-2">{{ i|star_rating }}</span>
+                                    </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <!-- Comment -->
+                        <div class="mb-4">
+                            <label for="comment" class="form-label"><strong>Your Review (Optional)</strong></label>
+                            <textarea name="comment" id="comment" class="form-control" rows="5" 
+                                      placeholder="Tell us about your experience..." style="resize: vertical;"></textarea>
+                            <small class="text-muted">Share details about the room, service, cleanliness, and amenities.</small>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-check-circle me-2"></i>Submit Review
+                            </button>
+                            <a href="{% url 'core:my_bookings' %}" class="btn btn-secondary btn-lg">
+                                <i class="fas fa-arrow-left me-2"></i>Back to Bookings
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Tips for Good Review -->
+            <div class="alert alert-info mt-4">
+                <h6 class="alert-heading"><i class="fas fa-lightbulb me-2"></i>Tips for a Helpful Review</h6>
+                <ul class="mb-0">
+                    <li>Be honest and specific about your experience</li>
+                    <li>Mention both positive aspects and areas for improvement</li>
+                    <li>Avoid personal or discriminatory comments</li>
+                    <li>Focus on your actual experience at the hotel</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .form-check-input {
+        margin-right: 0;
+    }
+    
+    label input[type="radio"]:checked + span {
+        color: #ffc107 !important;
+    }
+</style>
+{% endblock %}

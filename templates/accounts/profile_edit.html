@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% load static crispy_forms_tags %}
+
+{% block title %}Edit Profile - Hotel Booking{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <h1 class="mb-4">Edit Profile</h1>
+
+            <!-- Edit Profile Form -->
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        {{ form|crispy }}
+
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-save me-2"></i>Save Changes
+                            </button>
+                            <a href="{% url 'accounts:profile' %}" class="btn btn-secondary btn-lg">
+                                <i class="fas fa-arrow-left me-2"></i>Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Info Note -->
+            <div class="alert alert-info mt-4">
+                <h6 class="alert-heading"><i class="fas fa-info-circle me-2"></i>Profile Information</h6>
+                <ul class="mb-0">
+                    <li>Username cannot be changed</li>
+                    <li>Email must be unique</li>
+                    <li>Profile picture should be in JPEG or PNG format</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Profile - Hotel Booking{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <h1 class="mb-4">My Profile</h1>
+
+            <!-- Profile Card -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-4 text-center">
+                            {% if profile.profile_picture %}
+                                <img src="{{ profile.profile_picture.url }}" alt="Profile Picture" 
+                                     class="img-fluid rounded-circle mb-3" style="width: 150px; height: 150px; object-fit: cover;">
+                            {% else %}
+                                <div class="bg-light rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" 
+                                     style="width: 150px; height: 150px;">
+                                    <i class="fas fa-user text-muted" style="font-size: 3rem;"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-8">
+                            <h3>{{ profile.get_full_name|default:profile.username }}</h3>
+                            <p class="text-muted mb-3">@{{ profile.username }}</p>
+                            
+                            <div class="mb-3">
+                                <small class="d-block text-muted mb-1"><strong>Email:</strong></small>
+                                <p class="mb-2">{{ profile.email }}</p>
+                            </div>
+
+                            {% if profile.phone_number %}
+                                <div class="mb-3">
+                                    <small class="d-block text-muted mb-1"><strong>Phone:</strong></small>
+                                    <p class="mb-2">{{ profile.phone_number }}</p>
+                                </div>
+                            {% endif %}
+
+                            {% if profile.address %}
+                                <div class="mb-3">
+                                    <small class="d-block text-muted mb-1"><strong>Address:</strong></small>
+                                    <p class="mb-0">{{ profile.address }}</p>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div class="row mt-4">
+                        {% if profile.date_of_birth %}
+                            <div class="col-md-6 mb-3">
+                                <small class="text-muted d-block"><strong>Date of Birth:</strong></small>
+                                <p>{{ profile.date_of_birth|date:"M d, Y" }}</p>
+                            </div>
+                        {% endif %}
+
+                        <div class="col-md-6 mb-3">
+                            <small class="text-muted d-block"><strong>Member Since:</strong></small>
+                            <p>{{ profile.date_joined|date:"M d, Y" }}</p>
+                        </div>
+
+                        {% if profile.is_hotel_staff %}
+                            <div class="col-md-6 mb-3">
+                                <span class="badge bg-danger">Hotel Staff</span>
+                            </div>
+                        {% endif %}
+
+                        {% if profile.is_staff %}
+                            <div class="col-md-6 mb-3">
+                                <span class="badge bg-warning text-dark">Admin</span>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-grid gap-2">
+                <a href="{% url 'accounts:profile_edit' %}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-edit me-2"></i>Edit Profile
+                </a>
+                <a href="{% url 'core:my_bookings' %}" class="btn btn-secondary btn-lg">
+                    <i class="fas fa-calendar-check me-2"></i>My Bookings
+                </a>
+            </div>
+
+            <!-- Account Settings -->
+            <div class="card mt-4 shadow-sm">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="card-title mb-0">Account Settings</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <h6 class="mb-2">Change Password</h6>
+                            <p class="text-muted mb-0">Update your password to keep your account secure</p>
+                        </div>
+                        <div class="col-md-6 text-md-end">
+                            <a href="/accounts/password_change/" class="btn btn-sm btn-outline-secondary">
+                                <i class="fas fa-key me-2"></i>Change Password
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Logout -->
+            <div class="mt-4 mb-4">
+                <a href="{% url 'accounts:logout' %}" class="btn btn-outline-danger btn-lg w-100">
+                    <i class="fas fa-sign-out-alt me-2"></i>Logout
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

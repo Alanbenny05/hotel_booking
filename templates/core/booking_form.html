@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% load static crispy_forms_tags %}
+
+{% block title %}Book {{ room.room_number }} - Hotel Booking{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <h1 class="mb-4">Book Room {{ room.room_number }}</h1>
+            
+            <!-- Room Summary -->
+            <div class="card mb-4 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">Room Summary</h5>
+                    <div class="row">
+                        <div class="col-md-4">
+                            {% if room.image %}
+                                <img src="{{ room.image.url }}" class="img-fluid rounded" alt="{{ room.room_number }}" style="height: 150px; object-fit: cover;">
+                            {% else %}
+                                <div class="bg-light rounded d-flex align-items-center justify-content-center" style="height: 150px;">
+                                    <i class="fas fa-image text-muted"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-8">
+                            <p class="mb-2"><strong>Room Number:</strong> {{ room.room_number }}</p>
+                            <p class="mb-2"><strong>Category:</strong> {{ room.category.name }}</p>
+                            <p class="mb-2"><strong>Capacity:</strong> Up to {{ room.capacity }} guests</p>
+                            <p class="mb-0"><strong>Price per Night:</strong> <span class="text-primary h5">${{ room.price_per_night }}</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Booking Form -->
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <form method="post" id="bookingForm">
+                        {% csrf_token %}
+                        {{ booking_form|crispy }}
+                        
+                        <!-- Total Price Display -->
+                        <div class="alert alert-info mt-4">
+                            <h6>Total Price Estimation</h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p class="mb-1">
+                                        <strong>Number of Nights:</strong>
+                                        <span id="nights">0</span>
+                                    </p>
+                                    <p class="mb-0">
+                                        <strong>Price per Night:</strong>
+                                        <span id="pricePerNight">${{ room.price_per_night }}</span>
+                                    </p>
+                                </div>
+                                <div class="col-md-6 text-end">
+                                    <h5>
+                                        <strong>Total:</strong>
+                                        <span class="text-primary" id="totalPrice">$0.00</span>
+                                    </h5>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-check-circle me-2"></i>Continue to Confirmation
+                            </button>
+                            <a href="{% url 'core:room_detail' room.id %}" class="btn btn-secondary btn-lg">
+                                <i class="fas fa-arrow-left me-2"></i>Back to Room Details
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Set minimum date for check-in to today
+    const checkInInput = document.querySelector('input[name="check_in"]');
+    const checkOutInput = document.querySelector('input[name="check_out"]');
+    const today = new Date().toISOString().split('T')[0];
+    
+    if (checkInInput) {
+        checkInInput.min = today;
+    }
+    
+    // Function to calculate total price
+    function calculateTotal() {
+        const checkIn = new Date(checkInInput.value);
+        const checkOut = new Date(checkOutInput.value);
+        
+        if (checkInInput.value && checkOutInput.value && checkOut > checkIn) {
+            const nights = Math.ceil((checkOut - checkIn) / (1000 * 60 * 60 * 24));
+            const pricePerNight = parseFloat('{{ room.price_per_night }}');
+            const total = nights * pricePerNight;
+            
+            document.getElementById('nights').textContent = nights;
+            document.getElementById('totalPrice').textContent = '$' + total.toFixed(2);
+        } else {
+            document.getElementById('nights').textContent = '0';
+            document.getElementById('totalPrice').textContent = '$0.00';
+        }
+    }
+    
+    // Update total when dates change
+    if (checkInInput) {
+        checkInInput.addEventListener('change', function() {
+            const checkOutDate = new Date(this.value);
+            checkOutDate.setDate(checkOutDate.getDate() + 1);
+            checkOutInput.min = checkOutDate.toISOString().split('T')[0];
+            calculateTotal();
+        });
+    }
+    
+    if (checkOutInput) {
+        checkOutInput.addEventListener('change', calculateTotal);
+    }
+</script>
+{% endblock %}
